@@ -227,7 +227,7 @@ QString Text::filterOfGeo3DMLFile() {
 }
 
 QString Text::filterOfGeo3DMLFileWithVersion() {
-	return QStringLiteral("Geo3DML（v2.0）文件(*.xml)（地理信息协会标准）;;Geo3DML（v1.0）文件(*.xml)（地调局标准）;;GeoPackage文件(*.gpkg)");
+	return QStringLiteral("Geo3DML（v2.0，地理信息协会标准）XML文件(*.xml);;Geo3DML（v1.0，地调局标准）XML文件(*.xml);;Geo3DML（v2.0，地理信息协会标准）GeoPackage文件(*.gpkg);;Geo3DML（v1.0，地调局标准）GeoPackage文件(*.gpkg)");
 }
 
 QString Text::filterOfDrillPositionFile() {

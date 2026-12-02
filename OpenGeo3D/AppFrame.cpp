@@ -326,6 +326,7 @@ void AppFrame::saveToGeo3DML() {
 	QDir::setCurrent(fileInfo.absolutePath());
 	g3dProject->SetName(fileInfo.baseName().toUtf8().constData());
 	bool toGeoPackage = selectedFilter.contains(QStringLiteral("GeoPackage")) || filePath.endsWith(QStringLiteral(".gpkg"), Qt::CaseInsensitive);
+    g3dxml::SchemaVersion schemaVersion = selectedFilter.contains(QStringLiteral("v1.0")) ? g3dxml::SchemaVersion::Schema_1_0 : g3dxml::SchemaVersion::Schema_2_0;
 	bool isOK = false;
 	QString errorMessage;
 	if (toGeoPackage) {
@@ -334,6 +335,7 @@ void AppFrame::saveToGeo3DML() {
 		} else {
 			g3dsqlite::Writer projectWriter;
 			g3dsqlite::WriteOptions options;
+			options.schemaVersion = schemaVersion;
 			options.sourceDirectory = sourceDirectory.toUtf8().constData();
 			isOK = projectWriter.WriteProject(*g3dProject, filePath.toUtf8().constData(), options);
 			if (!isOK) {
@@ -342,8 +344,7 @@ void AppFrame::saveToGeo3DML() {
 		}
 	} else {
 		g3dxml::XMLWriter projectWriter;
-		isOK = projectWriter.Write(g3dProject, filePath.toUtf8().constData(), 
-			selectedFilter.contains(QStringLiteral("v1.0")) ? g3dxml::SchemaVersion::Schema_1_0 : g3dxml::SchemaVersion::Schema_2_0);
+		isOK = projectWriter.Write(g3dProject, filePath.toUtf8().constData(), schemaVersion);
 		if (!isOK) {
 			errorMessage = QString::fromUtf8(projectWriter.Error().c_str());
 		}
