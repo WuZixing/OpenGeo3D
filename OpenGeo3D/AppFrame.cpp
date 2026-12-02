@@ -1,6 +1,7 @@
 // UTF-8编码
 #include "AppFrame.h"
 #include <QtCore/QDir>
+#include <QtCore/QFile>
 #include <QtGui/QCloseEvent>
 #include <QtWidgets/QColorDialog>
 #include <QtWidgets/QDockWidget>
@@ -12,6 +13,7 @@
 #include <g3dvtk/ObjectFactory.h>
 #include <g3dxml/XMLReader.h>
 #include <g3dxml/XMLWriter.h>
+#include <g3dsqlite/Writer.h>
 #include "icon.xpm"
 #include "BusyCursor.h"
 #include "Events.h"
@@ -29,7 +31,7 @@ AppFrame::AppFrame(QWidget* parent) : QMainWindow(parent) {
 }
 
 AppFrame::~AppFrame() {
-
+	geoPackageSessions_.clear();
 }
 
 void AppFrame::about() {
@@ -94,13 +96,27 @@ void AppFrame::openGeo3DML() {
 	}
 
 	geo3dml::Object* g3dObject = nullptr;
+	QString loadError;
 	g3dvtk::ObjectFactory g3dVtkFactory;
-	g3dxml::XMLReader xmlReader(&g3dVtkFactory);
 	BusyCursor::beginWaiting();
-	g3dObject = xmlReader.LoadXMLFile(filePath.toUtf8().constData());
+	if (filePath.endsWith(QStringLiteral(".gpkg"), Qt::CaseInsensitive)) {
+		std::unique_ptr<opengeo3d::GeoPackageSession> session(new opengeo3d::GeoPackageSession());
+		g3dObject = session->Load(filePath);
+		if (g3dObject != nullptr) {
+			geoPackageSessions_.push_back(std::move(session));
+		} else {
+			loadError = QString::fromUtf8(session->Error().c_str());
+		}
+	} else {
+		g3dxml::XMLReader xmlReader(&g3dVtkFactory);
+		g3dObject = xmlReader.LoadXMLFile(filePath.toUtf8().constData());
+		if (g3dObject == nullptr) {
+			loadError = QString::fromUtf8(xmlReader.Error().c_str());
+		}
+	}
 	BusyCursor::endWaiting();
 	if (g3dObject == nullptr) {
-		QMessageBox::critical(this, this->windowTitle(), QString::fromUtf8(xmlReader.Error().c_str()));
+		QMessageBox::critical(this, this->windowTitle(), loadError);
 	} else {
 		BusyCursor waiting;
 		geo3dml::Model* model = dynamic_cast<geo3dml::Model*>(g3dObject);
@@ -164,6 +180,7 @@ void AppFrame::closeStructureModel() {
 	}
 	BusyCursor waiting;
 	projectPanel_->closeStructureModel();
+	geoPackageSessions_.clear();
 	Events::PostEvent(Events::Type::ResetAndUpdateScene, this);
 }
 
@@ -175,6 +192,7 @@ void AppFrame::closeAllModels() {
 	}
 	BusyCursor waiting;
 	projectPanel_->closeAllModels();
+	geoPackageSessions_.clear();
 	Events::PostEvent(Events::Type::ResetAndUpdateScene, this);
 }
 
@@ -303,16 +321,37 @@ void AppFrame::saveToGeo3DML() {
 		return;
 	}
 	BusyCursor::beginWaiting();
+	QString sourceDirectory = QDir::currentPath();
 	fileInfo.setFile(filePath);
 	QDir::setCurrent(fileInfo.absolutePath());
 	g3dProject->SetName(fileInfo.baseName().toUtf8().constData());
-	g3dxml::XMLWriter projectWriter;
-	bool isOK = projectWriter.Write(g3dProject, filePath.toUtf8().constData(), 
-		selectedFilter.contains(QStringLiteral("v1.0")) ? g3dxml::SchemaVersion::Schema_1_0 : g3dxml::SchemaVersion::Schema_2_0);
+	bool toGeoPackage = selectedFilter.contains(QStringLiteral("GeoPackage")) || filePath.endsWith(QStringLiteral(".gpkg"), Qt::CaseInsensitive);
+	bool isOK = false;
+	QString errorMessage;
+	if (toGeoPackage) {
+		if (fileInfo.exists() && !QFile::remove(filePath)) {
+			errorMessage = Text::errorOfOverwriteFile(filePath);
+		} else {
+			g3dsqlite::Writer projectWriter;
+			g3dsqlite::WriteOptions options;
+			options.sourceDirectory = sourceDirectory.toUtf8().constData();
+			isOK = projectWriter.WriteProject(*g3dProject, filePath.toUtf8().constData(), options);
+			if (!isOK) {
+				errorMessage = QString::fromUtf8(projectWriter.Error().c_str());
+			}
+		}
+	} else {
+		g3dxml::XMLWriter projectWriter;
+		isOK = projectWriter.Write(g3dProject, filePath.toUtf8().constData(), 
+			selectedFilter.contains(QStringLiteral("v1.0")) ? g3dxml::SchemaVersion::Schema_1_0 : g3dxml::SchemaVersion::Schema_2_0);
+		if (!isOK) {
+			errorMessage = QString::fromUtf8(projectWriter.Error().c_str());
+		}
+	}
 	BusyCursor::endWaiting();
 	if (isOK) {
-		QMessageBox::information(this, QString(), Text::tipOfSucceedInSavingToGeo3DMLFile(projName));
+		QMessageBox::information(this, QString(), toGeoPackage ? Text::tipOfSucceedInSavingToGeoPackageFile(projName) : Text::tipOfSucceedInSavingToGeo3DMLFile(projName));
 	} else {
-		QMessageBox::critical(this, QString(), Text::tipOfErrorInSavingToGeo3DMLFile(projName, QString::fromUtf8(projectWriter.Error().c_str())));
+		QMessageBox::critical(this, QString(), toGeoPackage ? Text::tipOfErrorInSavingToGeoPackageFile(projName, errorMessage) : Text::tipOfErrorInSavingToGeo3DMLFile(projName, errorMessage));
 	}
 }

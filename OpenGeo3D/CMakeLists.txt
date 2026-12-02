@@ -22,6 +22,7 @@ find_package(GDAL CONFIG REQUIRED)
 include_directories(${GEO3DML_INCLUDE_DIRS})
 include_directories(${G3DXML_INCLUDE_DIRS})
 include_directories(${G3DVTK_INCLUDE_DIRS})
+include_directories(${G3DSQLITE_INCLUDE_DIRS})
 include_directories(${G3DGRID_INCLUDE_DIRS})
 
 if(MSVC)
@@ -90,6 +91,7 @@ add_executable(${APP_NAME} ${TARGET_PROPERTY}
   DlgOpenSimpleDrillLog.h
   DrillLogFile.h
   Events.h
+  GeoPackageSession.h
   GroupOfSimpleDrillLogFiles.h
   MetadataPage.h
   OpenApp.h
@@ -122,7 +124,7 @@ add_executable(${APP_NAME} ${TARGET_PROPERTY}
 
 target_link_libraries(${APP_NAME} 
   PRIVATE Qt::Widgets ${VTK_LIBRARIES} GDAL::GDAL
-  ${GEO3DML_LIBRARIES} ${G3DXML_LIBRARIES} ${G3DVTK_LIBRARIES} ${G3DGRID_LIBRARIES}
+  ${GEO3DML_LIBRARIES} ${G3DXML_LIBRARIES} ${G3DVTK_LIBRARIES} ${G3DSQLITE_LIBRARIES} ${G3DGRID_LIBRARIES}
 )
 
 set_target_properties(${APP_NAME} PROPERTIES

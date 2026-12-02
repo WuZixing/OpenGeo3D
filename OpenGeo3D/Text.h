@@ -152,6 +152,9 @@ public:
 	static QString tipOfUnknownFieldValueType();
 	static QString tipOfSucceedInSavingToGeo3DMLFile(const QString& modelName);
 	static QString tipOfErrorInSavingToGeo3DMLFile(const QString& modelName, const QString& error);
+	static QString tipOfSucceedInSavingToGeoPackageFile(const QString& modelName);
+	static QString tipOfErrorInSavingToGeoPackageFile(const QString& modelName, const QString& error);
+	static QString errorOfOverwriteFile(const QString& filePath);
 
 	static QString confirmToCloseStructureModel();
 	static QString confirmToCloseAllModels();

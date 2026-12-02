@@ -1,6 +1,9 @@
 #pragma once
 
 #include <QMainWindow>
+#include <memory>
+#include <vector>
+#include "GeoPackageSession.h"
 #include "ProjectPanel.h"
 #include "RenderWidget.h"
 
@@ -44,4 +47,5 @@ private:
 	ProjectPanel* projectPanel_;
 	RenderWidget* renderWidget_;
 	QAction* menuProjectPanel_;
+	std::vector<std::unique_ptr<opengeo3d::GeoPackageSession>> geoPackageSessions_;
 };

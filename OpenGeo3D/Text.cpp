@@ -223,11 +223,11 @@ QString Text::confirmToQuit() {
 }
 
 QString Text::filterOfGeo3DMLFile() {
-	return QStringLiteral("Geo3DML文件（UTF-8编码）(*.xml)");
+	return QStringLiteral("Geo3DML文件(*.xml *.gpkg);;Geo3DML XML文件（UTF-8编码）(*.xml);;GeoPackage文件(*.gpkg)");
 }
 
 QString Text::filterOfGeo3DMLFileWithVersion() {
-	return QStringLiteral("Geo3DML（v2.0）文件(*.xml)（地理信息协会标准）;;Geo3DML（v1.0）文件(*.xml)（地调局标准）");
+	return QStringLiteral("Geo3DML（v2.0）文件(*.xml)（地理信息协会标准）;;Geo3DML（v1.0）文件(*.xml)（地调局标准）;;GeoPackage文件(*.gpkg)");
 }
 
 QString Text::filterOfDrillPositionFile() {
@@ -524,4 +524,16 @@ QString Text::tipOfSucceedInSavingToGeo3DMLFile(const QString& modelName) {
 
 QString Text::tipOfErrorInSavingToGeo3DMLFile(const QString& modelName, const QString& error) {
 	return QStringLiteral("导出模型“%1”到Geo3DML文件出错：%2").arg(modelName).arg(error);
+}
+
+QString Text::tipOfSucceedInSavingToGeoPackageFile(const QString& modelName) {
+	return QStringLiteral("导出模型“%1”到GeoPackage文件成功。").arg(modelName);
+}
+
+QString Text::tipOfErrorInSavingToGeoPackageFile(const QString& modelName, const QString& error) {
+	return QStringLiteral("导出模型“%1”到GeoPackage文件出错：%2").arg(modelName).arg(error);
+}
+
+QString Text::errorOfOverwriteFile(const QString& filePath) {
+	return QStringLiteral("覆盖已存在的文件 %1 失败。").arg(filePath);
 }

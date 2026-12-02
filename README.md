@@ -77,7 +77,7 @@
 
 + [Geo3DML-CPP](https://github.com/WuZixing/Geo3DML-CPP)
 
-	读写Geo3DML数据。建议版本：master分支最新版本。
+	读写Geo3DML数据（支持XML与GeoPackage两种存储方案）。建议版本：master分支最新版本。
 
 + [GDAL](https://gdal.org/)
 
