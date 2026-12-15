@@ -223,7 +223,7 @@ QString Text::confirmToQuit() {
 }
 
 QString Text::filterOfGeo3DMLFile() {
-	return QStringLiteral("Geo3DML文件(*.xml *.gpkg);;Geo3DML XML文件（UTF-8编码）(*.xml);;GeoPackage文件(*.gpkg)");
+	return QStringLiteral("Geo3DML数据(*.xml;*.gpkg)");
 }
 
 QString Text::filterOfGeo3DMLFileWithVersion() {
