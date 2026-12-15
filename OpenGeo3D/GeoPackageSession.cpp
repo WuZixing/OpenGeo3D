@@ -14,7 +14,7 @@ GeoPackageSession::~GeoPackageSession() {
 geo3dml::Object* GeoPackageSession::Load(const QString& filePath) {
 	error_.clear();
 	reader_.reset(new g3dsqlite::Reader(factory_.get()));
-	geo3dml::Object* object = reader_->LoadFile(filePath.toUtf8().constData(), true);
+	geo3dml::Object* object = reader_->LoadFile(filePath.toUtf8().constData());
 	if (object == nullptr) {
 		error_ = reader_->Error();
 		reader_.reset();
