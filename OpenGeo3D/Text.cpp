@@ -223,11 +223,11 @@ QString Text::confirmToQuit() {
 }
 
 QString Text::filterOfGeo3DMLFile() {
-	return QStringLiteral("Geo3DML数据(*.xml;*.gpkg)");
+	return QStringLiteral("Geo3DML数据(*.gpkg;*.xml)");
 }
 
 QString Text::filterOfGeo3DMLFileWithVersion() {
-	return QStringLiteral("Geo3DML（v2.0，地理信息协会标准）XML文件(*.xml);;Geo3DML（v1.0，地调局标准）XML文件(*.xml);;Geo3DML（v2.0，地理信息协会标准）GeoPackage文件(*.gpkg);;Geo3DML（v1.0，地调局标准）GeoPackage文件(*.gpkg)");
+	return QStringLiteral("Geo3DML（v2.0，地理信息协会标准）GeoPackage文件(*.gpkg);;Geo3DML（v1.0，地调局标准）GeoPackage文件(*.gpkg);;Geo3DML（v2.0，地理信息协会标准）XML文件(*.xml);;Geo3DML（v1.0，地调局标准）XML文件(*.xml)");
 }
 
 QString Text::filterOfDrillPositionFile() {
